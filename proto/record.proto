@@ -1,105 +1,36 @@
 syntax = "proto3";
 
-package mini_rockset.record;
+// Added .v1 suffix
+package mini_rockset.record.v1;
 
-option go_package = "github.com/Steven-Yabann/mini-Rockset/gen/go/mini_rockset/record";
-option cc_generic_services = true;
+option go_package = "github.com/Steven-Yabann/mini-Rockset/gen/go/record/v1";
 
-// Record represents a single data point in the system.
-// Fields are extensible for future changes while maintaining backward compatibility.
 message Record {
-  // Unique identifier for this record (e.g., UUID, sequential ID)
-  string id = 1;
-
-  // Timestamp in milliseconds since epoch (Unix time)
-  int64 timestamp = 2;
-
-  // Opaque payload data. Allows flexibility in what data is stored.
-  // Consumers can deserialize this according to their own schema if needed.
-  bytes payload = 3;
-
-  // Metadata key-value pairs for filtering, tagging, and routing.
-  // Examples: event_type, source_service, user_id, region, etc.
-  map<string, string> metadata = 4;
-
-  // Reserved field numbers for potential future use.
-  // This ensures backward compatibility if new fields are added.
-  reserved 5 to 10;
+    string id = 1;
+    int64 timestamp = 2; 
+    bytes payload = 3;   
+    map<string, string> metadata = 4;
 }
 
-// RecordBatch groups multiple records for efficient transmission.
-// Allows clients to send records in batches, reducing network overhead.
 message RecordBatch {
-  // List of records in this batch
-  repeated Record records = 1;
-
-  // Optional batch-level metadata (e.g., source, priority)
-  map<string, string> batch_metadata = 2;
+    string batch_id = 1;
+    repeated Record records = 2;
 }
 
-// WriteResponse indicates the result of an ingest request.
-// Provides feedback to the client about whether data was accepted.
+enum WriteStatus {
+    // Zero value must be UNSPECIFIED and prefixed
+    WRITE_STATUS_UNSPECIFIED = 0;
+    WRITE_STATUS_ACCEPTED = 1;
+    WRITE_STATUS_REJECTED = 2;
+    WRITE_STATUS_BACKPRESSURE = 3;
+}
+
 message WriteResponse {
-  // Status of the write operation
-  enum Status {
-    UNKNOWN = 0;           // Default/unknown status
-    ACCEPTED = 1;          // Records accepted and queued for processing
-    REJECTED = 2;          // Records rejected (e.g., invalid schema)
-    BACKPRESSURE = 3;      // Service is under load; client should retry later
-  }
-
-  Status status = 1;
-
-  // Human-readable message explaining the status
-  string message = 2;
-
-  // Number of records accepted (if status == ACCEPTED)
-  int32 records_accepted = 3;
-
-  // Optional error details for debugging
-  string error_details = 4;
-
-  // Retry-after delay in milliseconds (relevant for BACKPRESSURE status)
-  int32 retry_after_ms = 5;
+    WriteStatus status = 1;
+    string message = 2;
 }
 
-// BackpressureSignal is used internally to communicate queue depth and flow control.
-// Not exposed directly via API but used for monitoring and diagnostics.
 message BackpressureSignal {
-  // Current queue depth (number of pending records)
-  int32 queue_depth = 1;
-
-  // Maximum queue capacity
-  int32 queue_capacity = 2;
-
-  // Queue utilization as a percentage (0-100)
-  int32 utilization_percent = 3;
-
-  // Whether backpressure is active (queue > threshold)
-  bool backpressure_active = 4;
-
-  // Timestamp of signal in milliseconds since epoch
-  int64 timestamp = 5;
-}
-
-// StreamMetadata represents operational information about a stream.
-// Used for stream configuration and monitoring.
-message StreamMetadata {
-  // Stream identifier (e.g., "records")
-  string stream_id = 1;
-
-  // Retention policy: how long records are kept (in milliseconds)
-  int64 retention_ms = 2;
-
-  // Number of replicas in distributed storage
-  int32 replicas = 3;
-
-  // Number of subjects/partitions in the stream
-  int32 partitions = 4;
-
-  // Creation timestamp
-  int64 created_at = 5;
-
-  // Last updated timestamp
-  int64 updated_at = 6;
+    bool should_slow_down = 1;
+    int32 retry_after_ms = 2;
 }

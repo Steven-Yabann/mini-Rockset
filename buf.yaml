@@ -1,40 +1,14 @@
-version: v1
-
-# Module definition for Protobuf definitions
-# This ensures proper namespace and import resolution
+version: v2
 modules:
-  - name: github.com/Steven-Yabann/mini-Rockset
-    description: "Mini-Rockset data and API contracts"
+  - path: proto
+    name: buf.build/steven-yabann/mini-rockset
 
-# Linting rules for Protobuf files
-# These enforce best practices and consistency
 lint:
-  use:
-    - DEFAULT
-    - RPC_REQUEST_RESPONSE_UNIQUE
+  use: 
+    - STANDARD
   except:
-    - COMMENT_ENUM
-    - COMMENT_FIELD
-    - COMMENT_MESSAGE
-    - COMMENT_ONEOF
-    - COMMENT_RPC
-    - COMMENT_SERVICE
-    - FIELD_LOWER_SNAKE_CASE  # Allow flexibility in field naming
-  enum_zero_value_suffix: _UNSPECIFIED
-  rpc_allow_same_request_response: false
-  rpc_allow_google_empty_requests: false
-  rpc_allow_google_empty_responses: false
+    - PACKAGE_DIRECTORY_MATCH
 
-# Breaking change detection
 breaking:
   use:
     - FILE
-    - PACKAGE
-    - ENUM_NO_DELETE
-    - FIELD_NO_DELETE
-    - MESSAGE_NO_DELETE
-
-# Editor code generation options (language-specific)
-# This is referenced by buf.gen.yaml
-managed:
-  enabled: true

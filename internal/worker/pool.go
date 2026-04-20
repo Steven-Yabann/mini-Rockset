@@ -4,26 +4,28 @@ import (
 	"context"
 	"fmt"
 	"sync"
+
+	recordv1 "github.com/Steven-Yabann/mini-Rockset/gen/go"
 )
 
 type Pool struct {
-	tasks			chan *record.RecordBatch
-	workerCount		int
-	wg				sync.WaitGroup
+	tasks       chan *recordv1.RecordBatch
+	workerCount int
+	wg          sync.WaitGroup
 }
 
-func NewPool (count int, queueSize int) *Pool {
+func NewPool(count int, queueSize int) *Pool {
 	return &Pool{
-		tasks: 			make(chan *record.RecordBatch, queueSize),
-		workerCount: 	count,
+		tasks:       make(chan *recordv1.RecordBatch, queueSize),
+		workerCount: count,
 	}
 }
 
-func (p *Pool) Start (ctx context.Context) {
+func (p *Pool) Start(ctx context.Context) {
 	for i := 0; i < p.workerCount; i++ {
 		p.wg.Add(1)
 		// Anonymous go func
-		go func (workerID int)  {
+		go func(workerID int) {
 			defer p.wg.Done()
 			fmt.Printf("Worker %d started \n", workerID)
 			// loop infinitely
@@ -33,7 +35,7 @@ func (p *Pool) Start (ctx context.Context) {
 				case batch := <-p.tasks:
 					// TODO
 					_ = batch
-				case <- ctx.Done():
+				case <-ctx.Done():
 					return
 				}
 			}
@@ -41,7 +43,7 @@ func (p *Pool) Start (ctx context.Context) {
 	}
 }
 
-func (p *Pool) Enqueue (batch *record.RecordBatch) bool {
+func (p *Pool) Enqueue(batch *recordv1.RecordBatch) bool {
 	select {
 	case p.tasks <- batch:
 		return true

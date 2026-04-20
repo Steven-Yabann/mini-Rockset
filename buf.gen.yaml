@@ -1,35 +1,11 @@
-version: v1
+version: v2
 managed:
   enabled: true
-  go_package_prefix:
-    default: github.com/Steven-Yabann/mini-Rockset/gen/go
-
+  override:
+    - file_option: go_package_prefix
+      value: github.com/Steven-Yabann/mini-Rockset/gen/go
 plugins:
-  # Go code generation plugin
-  # Generates Go code from Protobuf definitions
-  - plugin: go
+  - local: protoc-gen-go
     out: gen/go
-    opt:
-      - paths=source_relative
-    strategy: all
-
-  # Go GRPC plugin (for potential future use)
-  # Generates Go gRPC service stubs
-  - plugin: go-grpc
-    out: gen/go
-    opt:
-      - paths=source_relative
-    strategy: all
-
-  # C++ code generation plugin
-  # Generates C++ code from Protobuf definitions
-  - plugin: cpp
-    out: gen/cpp
-    opt:
-      - target_pb=2020
-    strategy: all
-
-  # Optional: gRPC C++ plugin (for future use if we need gRPC in C++)
-  - plugin: grpc-cpp
-    out: gen/cpp
-    strategy: all
+    opt: paths=source_relative
+  # Add C++ here later when we hit Phase 4
