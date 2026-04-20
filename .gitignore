@@ -1,0 +1,71 @@
+# Generated Protobuf code (keep generated files in version control for now)
+# If you prefer to regenerate on every build, uncomment these:
+# gen/go/
+# gen/cpp/
+
+# Go build artifacts
+*.o
+*.a
+*.so
+.DS_Store
+/bin/
+/dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go dependencies
+vendor/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Build output
+build/
+dist/
+cmake-build-debug/
+cmake-build-release/
+
+# C++ build artifacts
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.exe
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Test artifacts
+*.test
+coverage.out
+coverage.html
+
+# Temporary files
+*.tmp
+.env.local
+.env.*.local
+
+# Node modules (if added later)
+node_modules/
+package-lock.json
+yarn.lock
+
+# Python (if added later)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv
+venv/
+env/
